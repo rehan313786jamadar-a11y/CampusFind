@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFind | Lost & Found</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f1f5f9;
+  color: #172033;
+}
+
+header {
+  background: #142b4a;
+  color: white;
+  padding: 22px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+header h1 { font-size: 25px; }
+header p { color: #cbd5e1; font-size: 13px; }
+
+main {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
+
+.hero {
+  background: linear-gradient(120deg,#1d4ed8,#0f766e);
+  color: white;
+  padding: 35px;
+  border-radius: 15px;
+  margin-bottom: 25px;
+}
+
+.hero h2 { font-size: 28px; margin-bottom: 10px; }
+.hero p { line-height: 1.6; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.stat, .panel, .item {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #0000000b;
+}
+
+.stat h2 { color: #2563eb; margin-bottom: 5px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.panel h2 { margin-bottom: 18px; font-size: 20px; }
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+textarea { resize: vertical; min-height: 75px; }
+
+button {
+  border: none;
+  padding: 11px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.primary {
+  background: #2563eb;
+  color: white;
+  width: 100%;
+  margin-top: 17px;
+}
+
+.primary:hover { background: #1d4ed8; }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.toolbar input { flex: 1; }
+
+.toolbar select { width: 140px; }
+
+.items {
+  display: grid;
+  gap: 13px;
+}
+
+.item h3 { margin: 8px 0; }
+
+.item p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 6px 0;
+  line-height: 1.5;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.found { background: #dcfce7; color: #15803d; }
+.resolved { background: #e2e8f0; color: #475569; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.small {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.delete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px;
+  color: #64748b;
+  background: white;
+  border-radius: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ===== Auth (added) ===== */
+.auth-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.auth-bar span { color: #cbd5e1; font-size: 13px; }
+
+.auth-btn { background: #ffffff1f; color: white; }
+.auth-btn:hover { background: #ffffff38; }
+.auth-btn.solid { background: #2563eb; }
+.auth-btn.solid:hover { background: #1d4ed8; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #0f172acc;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 50;
+}
+
+.modal.open { display: flex; }
+
+.modal .panel {
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #e2e8f0;
+  color: #334155;
+  padding: 6px 10px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.auth-tabs button {
+  flex: 1;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.auth-tabs button.active { background: #2563eb; color: white; }
+
+.auth-msg {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.auth-msg.error { display: block; background: #fee2e2; color: #b91c1c; }
+.auth-msg.info { display: block; background: #dbeafe; color: #1d4ed8; }
+
+@media(max-width:750px) {
+  .layout { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .toolbar { flex-wrap: wrap; }
+  .toolbar select { width: 100%; }
+  .hero h2 { font-size: 23px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>CampusFind 🔎</h1>
+    <p>Smart College Lost & Found Portal</p>
+  </div>
+  <div class="auth-bar">
+    <strong>Student Community</strong>
+    <span id="authActions" class="auth-bar"></span>
+  </div>
+</header>
+
+<!-- Login / Sign Up modal (added) -->
+<div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="panel">
+    <button type="button" class="modal-close" id="authClose" aria-label="Close">✕</button>
+    <h2 id="authTitle">Welcome to CampusFind</h2>
+
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="active">Login</button>
+      <button type="button" id="tabSignup">Sign Up</button>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" placeholder="you@college.edu" autocomplete="email">
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Your password" autocomplete="current-password">
+
+      <button class="primary" type="submit">Login</button>
+    </form>
+
+    <form id="signupForm" novalidate hidden>
+      <label for="signupName">Full Name</label>
+      <input id="signupName" placeholder="e.g. Aman Sharma" autocomplete="name">
+
+      <label for="signupEmail">Email</label>
+      <input id="signupEmail" type="email" placeholder="you@college.edu" autocomplete="email">
+
+      <label for="signupPassword">Password</label>
+      <input id="signupPassword" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+
+      <label for="signupConfirm">Confirm Password</label>
+      <input id="signupConfirm" type="password" placeholder="Re-enter password" autocomplete="new-password">
+
+      <button class="primary" type="submit">Create Account</button>
+    </form>
+
+    <div id="authMsg" class="auth-msg" role="alert"></div>
+  </div>
+</div>
+
+<main>
+
+<section class="hero">
+  <h2>Lost Something? Find It Here!</h2>
+  <p>
+    A simple platform to report lost and found items
+    and help them reach their rightful owners.
+  </p>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <h2 id="total">0</h2>
+    <p>Total Reports</p>
+  </div>
+  <div class="stat">
+    <h2 id="lost">0</h2>
+    <p>Lost Items</p>
+  </div>
+  <div class="stat">
+    <h2 id="found">0</h2>
+    <p>Found Items</p>
+  </div>
+</section>
+
+<div class="layout">
+
+<section class="panel">
+  <h2>+ Report an Item</h2>
+
+  <form id="itemForm">
+
+    <label>Report Type</label>
+    <select id="type" required>
+      <option value="Lost">Lost Item</option>
+      <option value="Found">Found Item</option>
+    </select>
+
+    <label>Item Name</label>
+    <input id="name" placeholder="e.g. College ID Card" required>
+
+    <label>Category</label>
+    <select id="category">
+      <option>Electronics</option>
+      <option>Documents</option>
+      <option>Books</option>
+      <option>Accessories</option>
+      <option>Other</option>
+    </select>
+
+    <label>Location</label>
+    <input id="location" placeholder="e.g. College Library" required>
+
+    <label>Date</label>
+    <input id="date" type="date" required>
+
+    <label>Contact Details</label>
+    <input id="contact" placeholder="Email or phone (demo)" required>
+
+    <label>Description</label>
+    <textarea id="description"
+      placeholder="Describe the item..."></textarea>
+
+    <button class="primary" type="submit">
+      Submit Report
+    </button>
+  </form>
+</section>
+
+<section>
+  <div class="panel">
+    <h2>Browse Reports</h2>
+
+    <div class="toolbar">
+      <input id="search" placeholder="Search items...">
+
+      <select id="filter">
+        <option value="All">All Items</option>
+        <option value="Lost">Lost</option>
+        <option value="Found">Found</option>
+      </select>
+    </div>
+
+    <div id="itemList" class="items"></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  CampusFind © 2026 | Built for a Smarter Campus
+</footer>
+
+<script>
+const KEY = "campusfind_reports_v1";
+
+const form = document.getElementById("itemForm");
+const list = document.getElementById("itemList");
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+
+let reports = [];
+
+try {
+  reports = JSON.parse(localStorage.getItem(KEY)) || [];
+  if (!Array.isArray(reports)) reports = [];
+} catch {
+  reports = [];
+}
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(reports));
+}
+
+function safe(text) {
+  return String(text ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+/* ===== Auth (added) ===== */
+const USERS_KEY = "campusfind_users_v1";
+const SESSION_KEY = "campusfind_session_v1";
+
+const authModal = document.getElementById("authModal");
+const authActions = document.getElementById("authActions");
+const authMsg = document.getElementById("authMsg");
+const loginForm = document.getElementById("loginForm");
+const signupForm = document.getElementById("signupForm");
+const tabLogin = document.getElementById("tabLogin");
+const tabSignup = document.getElementById("tabSignup");
+
+let users = [];
+let currentUser = null;
+
+try {
+  users = JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+  if (!Array.isArray(users)) users = [];
+} catch {
+  users = [];
+}
+
+try {
+  const sessionId = localStorage.getItem(SESSION_KEY);
+  currentUser = users.find(u => u.id === sessionId) || null;
+} catch {
+  currentUser = null;
+}
+
+function saveUsers() {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function randomSalt() {
+  const bytes = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPassword(password, salt) {
+  const data = salt + ":" + password;
+
+  if (window.crypto && crypto.subtle) {
+    const buffer = await crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode(data)
+    );
+    return Array.from(new Uint8Array(buffer),
+      b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Fallback for browsers without crypto.subtle
+  let h = 5381;
+  for (const ch of data) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0;
+  return "f" + h.toString(16);
+}
+
+function showAuthMsg(text, type) {
+  authMsg.textContent = text || "";
+  authMsg.className = text ? "auth-msg " + (type || "error") : "auth-msg";
+}
+
+function switchTab(which) {
+  const isLogin = which === "login";
+  loginForm.hidden = !isLogin;
+  signupForm.hidden = isLogin;
+  tabLogin.classList.toggle("active", isLogin);
+  tabSignup.classList.toggle("active", !isLogin);
+  showAuthMsg("");
+}
+
+function openAuth(which, notice) {
+  switchTab(which);
+  if (notice) showAuthMsg(notice, "info");
+  authModal.classList.add("open");
+
+  const firstField = which === "login"
+    ? document.getElementById("loginEmail")
+    : document.getElementById("signupName");
+  setTimeout(() => firstField.focus(), 0);
+}
+
+function closeAuth() {
+  authModal.classList.remove("open");
+  loginForm.reset();
+  signupForm.reset();
+  showAuthMsg("");
+}
+
+function renderAuthBar() {
+  authActions.innerHTML = currentUser
+    ? `<span>Hi, ${safe(currentUser.name)}</span>
+       <button type="button" class="auth-btn" data-auth="logout">Logout</button>`
+    : `<button type="button" class="auth-btn" data-auth="login">Login</button>
+       <button type="button" class="auth-btn solid" data-auth="signup">Sign Up</button>`;
+}
+
+function setSession(user) {
+  currentUser = user;
+  try {
+    if (user) localStorage.setItem(SESSION_KEY, user.id);
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {}
+  renderAuthBar();
+  render();
+}
+
+// A report can be managed by its owner (older reports without an owner
+// stay manageable by any logged-in user).
+function canManage(item) {
+  return !!currentUser && (!item.ownerId || item.ownerId === currentUser.id);
+}
+
+signupForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim().toLowerCase();
+  const password = document.getElementById("signupPassword").value;
+  const confirm = document.getElementById("signupConfirm").value;
+
+  if (name.length < 2) return showAuthMsg("Please enter your full name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return showAuthMsg("Please enter a valid email address.");
+  if (password.length < 6)
+    return showAuthMsg("Password must be at least 6 characters.");
+  if (password !== confirm)
+    return showAuthMsg("Passwords do not match.");
+  if (users.some(u => u.email === email))
+    return showAuthMsg("An account with this email already exists. Try logging in.");
+
+  const salt = randomSalt();
+  const user = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    name,
+    email,
+    salt,
+    passwordHash: await hashPassword(password, salt)
+  };
+
+  users.push(user);
+  saveUsers();
+  closeAuth();
+  setSession(user);
+});
+
+loginForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password)
+    return showAuthMsg("Please enter your email and password.");
+
+  const user = users.find(u => u.email === email);
+  const hash = user ? await hashPassword(password, user.salt) : null;
+
+  if (!user || hash !== user.passwordHash)
+    return showAuthMsg("Incorrect email or password.");
+
+  closeAuth();
+  setSession(user);
+});
+
+tabLogin.addEventListener("click", () => switchTab("login"));
+tabSignup.addEventListener("click", () => switchTab("signup"));
+document.getElementById("authClose").addEventListener("click", closeAuth);
+
+authModal.addEventListener("click", function(e) {
+  if (e.target === authModal) closeAuth();
+});
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape" && authModal.classList.contains("open")) closeAuth();
+});
+
+authActions.addEventListener("click", function(e) {
+  const btn = e.target.closest("button[data-auth]");
+  if (!btn) return;
+
+  if (btn.dataset.auth === "logout") setSession(null);
+  else openAuth(btn.dataset.auth);
+});
+
+function updateStats() {
+  document.getElementById("total").textContent =
+    reports.length;
+
+  document.getElementById("lost").textContent =
+    reports.filter(x => x.type === "Lost" && !x.resolved).length;
+
+  document.getElementById("found").textContent =
+    reports.filter(x => x.type === "Found" && !x.resolved).length;
+}
+
+function render() {
+  const query = search.value.toLowerCase();
+  const selected = filter.value;
+
+  const filtered = reports.filter(item => {
+    const matches =
+      (item.name + " " + item.category + " " +
+       item.location).toLowerCase().includes(query);
+
+    const matchesType =
+      selected === "All" || item.type === selected;
+
+    return matches && matchesType;
+  });
+
+  list.innerHTML = "";
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div class="empty">No reports found. Try another search!</div>';
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "item";
+
+    card.innerHTML = `
+      <span class="tag ${item.type === "Found" ? "found" : ""}">
+        ${safe(item.type)}
+      </span>
+
+      <span class="tag ${item.resolved ? "resolved" : ""}">
+        ${item.resolved ? "Resolved" : "Open"}
+      </span>
+
+      <h3>${safe(item.name)}</h3>
+
+      <p>Category: ${safe(item.category)}</p>
+      <p>Location: ${safe(item.location)}</p>
+      <p>Date: ${safe(item.date)}</p>
+      <p>Description: ${safe(item.description || "Not provided")}</p>
+      <p>Contact: ${safe(item.contact)}</p>
+      ${item.ownerName ? `<p>Reported by: ${safe(item.ownerName)}</p>` : ""}
+
+      ${canManage(item) ? `
+      <div class="actions">
+        <button class="small" data-action="resolve"
+          data-id="${safe(item.id)}">
+          ${item.resolved ? "Reopen" : "Mark Resolved"}
+        </button>
+
+        <button class="delete" data-action="delete"
+          data-id="${safe(item.id)}">
+          Delete
+        </button>
+      </div>` : ""}
+    `;
+
+    list.appendChild(card);
+  });
+
+  updateStats();
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  if (!currentUser) {
+    openAuth("login", "Please login or sign up to submit a report.");
+    return;
+  }
+
+  const report = {
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    ownerId: currentUser.id,
+    ownerName: currentUser.name,
+    type: document.getElementById("type").value,
+    name: document.getElementById("name").value.trim(),
+    category: document.getElementById("category").value,
+    location: document.getElementById("location").value.trim(),
+    date: document.getElementById("date").value,
+    contact: document.getElementById("contact").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    resolved: false
+  };
+
+  reports.unshift(report);
+  save();
+  form.reset();
+  render();
+
+  alert("Your report has been submitted!");
+});
+
+list.addEventListener("click", function(e) {
+  const button = e.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  const target = reports.find(x => x.id === id);
+  if (!currentUser) {
+    openAuth("login", "Please login to manage reports.");
+    return;
+  }
+  if (!target || !canManage(target)) {
+    alert("You can only manage your own reports.");
+    return;
+  }
+
+  if (action === "delete") {
+    if (!confirm("Delete this report?")) return;
+    reports = reports.filter(x => x.id !== id);
+  }
+
+  if (action === "resolve") {
+    const item = reports.find(x => x.id === id);
+    if (item) item.resolved = !item.resolved;
+  }
+
+  save();
+  render();
+});
+
+search.addEventListener("input", render);
+filter.addEventListener("change", render);
+
+renderAuthBar();
+render();
+</script>
+
+</body>
+</html>
